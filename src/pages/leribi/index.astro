@@ -1,5 +1,5 @@
 ---
-import {pieces,demo} from '../../leribi'
+import {pieces} from '../../leribi'
 import '../../leribi.css'
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 ---
@@ -9,10 +9,11 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></symbol>
 </defs></svg>
 <header><div><strong>Leribi Brechó</strong><span><svg viewBox="0 0 24 24"><path d="M12 22Q-3 6 12 2Q27 6 12 22Z"/><circle cx="12" cy="9" r="2.5"/></svg>Cidade Nova, Ananindeua – PA</span></div>
-<button id="saved" aria-pressed="false"><svg><use href="#heart"/></svg>Salvas <b>0</b></button></header>
+<aside><button aria-label="Peças salvas" id="saved" aria-pressed="false"><svg><use href="#heart"/></svg><b>0</b></button>
+<button id="basket" aria-label="Carrinho"><svg viewBox="0 0 24 24"><path d="M4 7H20L21 22H3ZM8 10V6a4 4 0 0 1 8 0V10"/></svg><b id="count">0</b></button></aside></header>
 <main>
 <section class="intro">
-{demo && <small>Vitrine demonstrativa</small>}
+
 <h1>Achados da <em>semana</em></h1>
 <svg class="flowers" viewBox="0 0 300 160" aria-hidden="true">
 {[[133,53,1,-14],[214,87,.69,15],[63,100,.48,-30]].map(([x,y,s,r])=><g>
@@ -30,22 +31,104 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <button class="like" aria-label={'Salvar '+p.name} aria-pressed="false"><svg><use href="#heart"/></svg></button>
 </article>)}</div>
 <p id="empty" hidden>Nenhuma peça salva nesta seleção. <button>Ver todas</button></p>
-{demo&&<footer>Vitrine demonstrativa. Fotos, preços e medidas são ilustrativos.</footer>}
+
 </main>
 <dialog aria-labelledby="name"><button class="close" aria-label="Fechar">×</button><img id="large"/><section id="info">
 <small id="code"></small><h2 id="name"></h2><strong id="price"></strong>
 <p id="desc"></p><h3>Medidas</h3><div id="dimensions"></div>
 <details><summary>Como medir</summary>
 <svg viewBox="0 0 160 92" aria-hidden="true"><path id="shape"/><path stroke-width="2" id="arrow"/></svg><p id="help"></p></details>
-<button class="primary" id="ask"></button>
+<div id="purchase">
+<div class="line">Quantidade <div id="quantity"></div></div>
+<button class="primary" id="buy">Comprar agora</button>
+<button class="outline" id="add">Adicionar ao carrinho</button></div>
+<button id="ask"></button>
 <div id="preview" hidden><h3>Prévia da mensagem</h3><p id="message"></p><button class="primary" id="copy"></button><p role="status"></p></div>
-{demo&&<footer>Demo · Dados ilustrativos · Sem envio</footer>}</section></dialog>
+</section></dialog>
+<dialog class="sheet" id="cart" aria-labelledby="cartTitle">
+<button class="close" aria-label="Fechar">×</button>
+<h2 id="cartTitle">Carrinho</h2><div id="items"></div>
+<div id="checkout"><div class="line">Total <strong id="total"></strong></div>
+<button class="primary" id="finish">Comprar</button></div>
+<button class="back">Continuar comprando</button>
+</dialog>
+<dialog class="sheet" id="whats" aria-labelledby="whatsTitle">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#128c52" stroke="none" d="M3 46l3-11a22 22 0 1 1 8 8Z"/><path fill="white" stroke="none" d="M16 12q-2 0-4 5c-2 8 13 23 22 18q4-2 3-6l-7-3-3 4q-7-3-10-10l3-3-3-5Z"/></svg>
+<h2 id="whatsTitle">Aqui você seria redirecionado para o WhatsApp</h2>
+<p id="order"></p><button class="primary back">Voltar à vitrine</button>
+</dialog>
 <script>
 import {pieces} from '../../leribi'
 const el=(id:string)=>document.getElementById(id)!
 const dialog=document.querySelector('dialog')!
 const cards=[...document.querySelectorAll('article')]
 const filters=[...document.querySelectorAll('nav button')]
+const cart=el('cart') as HTMLDialogElement
+const whats=el('whats') as HTMLDialogElement
+const key='leribi:cart'
+const quantities:Record<number,number>={}
+const available=pieces.filter(p=>!p.sold)
+try {
+ const data=JSON.parse(localStorage.getItem(key)||'{}')
+ for(const p of available) if(Number.isSafeInteger(data[p.id]) && data[p.id]>0) quantities[p.id]=data[p.id]
+} catch {}
+function persist(){
+ el('count').textContent=String(Object.values(quantities).reduce((a,b)=>a+b,0))
+ try{localStorage.setItem(key,JSON.stringify(quantities))}catch{}
+}
+persist()
+function stepper(value:number,change:(n:number)=>void){
+ const box=document.createElement('div')
+ box.className='stepper'
+ const minus=document.createElement('button'), plus=document.createElement('button')
+ minus.textContent='−';plus.textContent='+'
+ minus.ariaLabel='Diminuir quantidade';plus.ariaLabel='Aumentar quantidade'
+ const amount=document.createElement('output')
+ function update(n:number){
+  value=n
+  amount.textContent=String(n)
+  minus.disabled=n<=1
+ }
+ minus.onclick=()=>{update(value-1);change(value)}
+ plus.onclick=()=>{update(value+1);change(value)}
+ update(value)
+ box.append(minus,amount,plus)
+ return box
+}
+function checkout(order:Record<number,number>){
+ const lines=available.filter(p=>order[p.id]).map(p=>order[p.id]+' × '+p.name+' ('+p.code+')')
+ el('order').textContent='Oi! Quero comprar\n'+lines.join('\n')
+ whats.showModal()
+}
+function drawCart(){
+ const items=el('items')
+ items.replaceChildren()
+ const selected=available.filter(p=>quantities[p.id])
+ function total(){
+  el('total').textContent='R$ '+selected.reduce((sum,p)=>sum+p.price*quantities[p.id],0)
+ }
+ for(const p of selected){
+  const row=document.createElement('section')
+  const image=cards[pieces.indexOf(p)].querySelector('img')!.cloneNode() as HTMLImageElement
+  image.alt=''
+  const info=document.createElement('div')
+  const remove=document.createElement('button')
+  remove.textContent='Remover'
+  remove.onclick=()=>{delete quantities[p.id];persist();drawCart()}
+  info.append(p.name+' · R$ '+p.price,stepper(quantities[p.id],n=>{
+   quantities[p.id]=n;persist();total()
+  }),remove)
+  row.append(image,info)
+  items.append(row)
+ }
+ if(!selected.length) items.textContent='Seu carrinho está vazio.'
+ el('checkout').hidden=!selected.length
+ total()
+}
+el('basket').onclick=()=>{drawCart();cart.showModal()}
+el('finish').onclick=()=>checkout(quantities)
+cart.querySelectorAll('button.close,button.back').forEach(btn=>btn.addEventListener('click',()=>cart.close()))
+whats.querySelector('button')!.onclick=()=>{whats.close();cart.close();dialog.close()}
 let category='Todas', saved=false
 const pressed=(b:Element,value:boolean)=>b.setAttribute('aria-pressed',String(value))
 const likes=new Set<number>()
@@ -99,6 +182,14 @@ cards.forEach((c,i)=>{
  el('arrow').setAttribute('d',jeans?'M46 17H114M52 12L46 17L52 22M108 12L114 17L108 22':'M52 40H108M58 35L52 40L58 45M102 35L108 40L102 45')
  el('help').textContent=bag?'Compare com uma bolsa sua. Meça a frente, a altura sem alça e a base da frente até atrás.':'Estenda uma peça sua sem esticar. Meça '+(jeans?'o cós de lado a lado e dele até a barra.':'de axila a axila e do ombro à barra.')+' A largura é plana, não a circunferência.'
  el('preview').hidden=true
+ el('purchase').hidden=!!p.sold
+ let quantity=1
+ el('quantity').replaceChildren(stepper(1,n=>quantity=n))
+ el('buy').onclick=()=>checkout({[p.id]:quantity})
+ el('add').onclick=()=>{
+  quantities[p.id]=(quantities[p.id]||0)+quantity
+  persist();dialog.close();drawCart();cart.showModal()
+ }
  el('ask').hidden=false
  el('ask').textContent=p.sold?'Ver outras peças':'Perguntar sobre a peça'
  el('ask').onclick=()=>{

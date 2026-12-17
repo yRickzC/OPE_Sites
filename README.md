@@ -46,7 +46,7 @@ npm run preview
 
 Com Node 24, rode `npm ci` e depois `npm run dev`. Abra http://localhost:4321/leribi/. No Pages a rota após integração será /OPE_Sites/leribi/. Home reservada ao seletor.
 
-Edite `src/leribi.ts` (price em reais, size, width e length em cm planos, depth da bolsa, sold true para vendida, condition, alt e copy). Troque o WebP em `public/leribi/<id>.webp`. Mantenha os IDs. O modo demo só permite copiar texto. Antes de lançar, confirmar com a dona fotos e direitos, estoque, medidas, conservação, valores, nome, contato, Instagram e condições de atendimento e retirada.
+Edite `src/leribi.ts` (price em reais, size, width e length em cm planos, depth da bolsa, sold true para vendida, condition, alt e copy). Troque o WebP em `public/leribi/<id>.webp`. Mantenha os IDs. Carrinho local com quantidades. A compra exibe uma prévia do WhatsApp sem envio. Antes de lançar, confirmar com a dona fotos e direitos, estoque, medidas, conservação, valores, nome, contato, Instagram e condições de atendimento e retirada.
 
 ### Créditos
 
