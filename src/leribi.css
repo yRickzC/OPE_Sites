@@ -11,7 +11,7 @@ header span{margin-left:12px;border-left:1px solid var(--line);padding-left:20px
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 header span svg{width:17px}
 button{background:none;color:inherit;border:0;padding:0;font:inherit;cursor:pointer;justify-content:center;min-height:44px}
-button:focus-visible,summary:focus-visible{outline:3px solid #236882;outline-offset:2px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #236882;outline-offset:2px}
 #saved{color:var(--wine);font-size:15px}
 b{border-radius:4px;background:var(--wine);color:white;padding:4px 7px;font-size:12px}
 [aria-pressed=true] svg{fill:currentColor}
@@ -55,8 +55,6 @@ h3{font-size:17px;margin:16px 0 6px}
 summary{padding:14px 0;color:var(--wine);cursor:pointer}
 details svg{width:120px;height:75px;color:var(--wine)}
 .primary{width:100%;border-radius:4px;min-height:49px;font-weight:bold}
-#preview{border-top:2px solid var(--wine);padding:16px 0 0}
-#preview h3{margin:0}
 #info footer{padding:14px 0 0}
 [hidden]{display:none}
 @media(max-width:800px){
@@ -95,6 +93,8 @@ aside button{color:var(--wine);gap:5px;min-width:46px}
 .stepper button:disabled{color:#aaa}
 .outline,#ask,.back{width:100%;color:var(--wine);margin-top:8px;font-weight:bold}
 .outline{border:1px solid;border-radius:4px;min-height:48px}
+.purchase-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.purchase-actions button{margin:0;padding:8px;text-align:center;font-size:14px;line-height:1.25}
 .sheet[open]{display:block;position:fixed;width:min(430px,94%);height:auto;max-height:90dvh;padding:26px;border-radius:4px}
 .sheet .close{position:absolute}
 .sheet h2{min-height:0;font-size:27px;margin:0 0 20px}
@@ -102,8 +102,10 @@ aside button{color:var(--wine);gap:5px;min-width:46px}
 #items img{width:28%;height:126px}
 #items .stepper{margin-top:12px}
 #items div>button:only-of-type{font-size:14px;text-decoration:underline}
-#whats{text-align:center}
-#whats svg{width:52px;height:52px;margin-bottom:16px}
+.whatsapp-sheet{text-align:center}
+.whatsapp-sheet>svg{width:52px;height:52px;margin-bottom:16px}
+#inquiry-message{margin-bottom:22px}
+#inquiry-link{display:flex;align-items:center;justify-content:center;padding:8px;text-decoration:none;background:#11683d}
 #order{white-space:pre-line;margin-bottom:22px}
 #whats .back{color:white}
 main{padding-bottom:32px}

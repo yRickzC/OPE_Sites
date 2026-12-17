@@ -7,6 +7,10 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></symbol>
+<symbol id="whatsapp-icon" viewBox="0 0 48 48">
+  <path fill="#128c52" stroke="none" d="M3 46l3-11a22 22 0 1 1 8 8Z"/>
+  <path fill="white" stroke="none" d="M16 12q-2 0-4 5c-2 8 13 23 22 18q4-2 3-6l-7-3-3 4q-7-3-10-10l3-3-3-5Z"/>
+</symbol>
 </defs></svg>
 <header><div><strong>Leribi Brechó</strong><span><svg viewBox="0 0 24 24"><path d="M12 22Q-3 6 12 2Q27 6 12 22Z"/><circle cx="12" cy="9" r="2.5"/></svg>Cidade Nova, Ananindeua – PA</span></div>
 <aside><button aria-label="Peças salvas" id="saved" aria-pressed="false"><svg><use href="#heart"/></svg><b>0</b></button>
@@ -40,10 +44,11 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <svg viewBox="0 0 160 92" aria-hidden="true"><path id="shape"/><path stroke-width="2" id="arrow"/></svg><p id="help"></p></details>
 <div id="purchase">
 <div class="line">Quantidade <div id="quantity"></div></div>
-<button class="primary" id="buy">Comprar agora</button>
-<button class="outline" id="add">Adicionar ao carrinho</button></div>
+<div class="purchase-actions">
+  <button class="primary" id="buy">Comprar agora</button>
+  <button class="outline" id="add">Adicionar ao carrinho</button>
+</div></div>
 <button id="ask"></button>
-<div id="preview" hidden><h3>Prévia da mensagem</h3><p id="message"></p><button class="primary" id="copy"></button><p role="status"></p></div>
 </section></dialog>
 <dialog class="sheet" id="cart" aria-labelledby="cartTitle">
 <button class="close" aria-label="Fechar">×</button>
@@ -52,10 +57,17 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <button class="primary" id="finish">Comprar</button></div>
 <button class="back">Continuar comprando</button>
 </dialog>
-<dialog class="sheet" id="whats" aria-labelledby="whatsTitle">
-<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#128c52" stroke="none" d="M3 46l3-11a22 22 0 1 1 8 8Z"/><path fill="white" stroke="none" d="M16 12q-2 0-4 5c-2 8 13 23 22 18q4-2 3-6l-7-3-3 4q-7-3-10-10l3-3-3-5Z"/></svg>
+<dialog class="sheet whatsapp-sheet" id="whats" aria-labelledby="whatsTitle">
+<svg aria-hidden="true"><use href="#whatsapp-icon"/></svg>
 <h2 id="whatsTitle">Aqui você seria redirecionado para o WhatsApp</h2>
 <p id="order"></p><button class="primary back">Voltar à vitrine</button>
+</dialog>
+<dialog class="sheet whatsapp-sheet" id="inquiry" aria-labelledby="inquiry-title" aria-describedby="inquiry-message">
+  <button class="close" aria-label="Fechar">×</button>
+  <svg aria-hidden="true"><use href="#whatsapp-icon"/></svg>
+  <h2 id="inquiry-title">Mensagem para o WhatsApp</h2>
+  <p id="inquiry-message"></p>
+  <a class="primary" id="inquiry-link">Abrir WhatsApp</a>
 </dialog>
 <script>
 import {pieces} from '../../leribi'
@@ -65,6 +77,9 @@ const cards=[...document.querySelectorAll('article')]
 const filters=[...document.querySelectorAll('nav button')]
 const cart=el('cart') as HTMLDialogElement
 const whats=el('whats') as HTMLDialogElement
+const inquiry = el('inquiry') as HTMLDialogElement
+const inquiryLink = el('inquiry-link') as HTMLAnchorElement
+inquiry.querySelector('button')!.onclick = () => inquiry.close()
 const key='leribi:cart'
 const quantities:Record<number,number>={}
 const available=pieces.filter(p=>!p.sold)
@@ -181,7 +196,6 @@ cards.forEach((c,i)=>{
  el('shape').setAttribute('d',bag?'M30 35H130V84H30ZM60 35Q80 -15 100 35':jeans?'M43 12H117L130 87H89L80 43L71 87H30ZM42 22H118':'M52 6L68 3Q80 18 92 3L108 6L137 30L119 46L110 37V86H50V37L41 46L23 30Z')
  el('arrow').setAttribute('d',jeans?'M46 17H114M52 12L46 17L52 22M108 12L114 17L108 22':'M52 40H108M58 35L52 40L58 45M102 35L108 40L102 45')
  el('help').textContent=bag?'Compare com uma bolsa sua. Meça a frente, a altura sem alça e a base da frente até atrás.':'Estenda uma peça sua sem esticar. Meça '+(jeans?'o cós de lado a lado e dele até a barra.':'de axila a axila e do ombro à barra.')+' A largura é plana, não a circunferência.'
- el('preview').hidden=true
  el('purchase').hidden=!!p.sold
  let quantity=1
  el('quantity').replaceChildren(stepper(1,n=>quantity=n))
@@ -190,17 +204,17 @@ cards.forEach((c,i)=>{
   quantities[p.id]=(quantities[p.id]||0)+quantity
   persist();dialog.close();drawCart();cart.showModal()
  }
- el('ask').hidden=false
+ if (p.sold) el('ask').removeAttribute('aria-haspopup')
+ else el('ask').setAttribute('aria-haspopup', 'dialog')
  el('ask').textContent=p.sold?'Ver outras peças':'Perguntar sobre a peça'
  el('ask').onclick=()=>{
  if(p.sold){dialog.close();reset();cards[0].querySelector('button')!.focus();return}
- const msg='Oi! '+p.article+' '+p.name.toLowerCase()+' ('+p.code+') ainda está disponível?'
- el('message').textContent=msg
- el('ask').hidden=true;el('preview').hidden=false
- const copy=el('copy'),status=copy.nextElementSibling!
- status.textContent='';copy.textContent='Copiar mensagem'
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(msg);status.textContent='Mensagem copiada!'}catch{window.getSelection()?.selectAllChildren(el('message'));status.textContent='Selecione e copie o texto acima.'}}
- copy.focus();dialog.scrollTop=dialog.scrollHeight
+ const message = `Oi! ${p.article} ${p.name.toLowerCase()} (${p.code}) ainda está disponível?`
+ el('inquiry-message').textContent = message
+ const url = new URL('https://wa.me/')
+ url.searchParams.set('text', message)
+ inquiryLink.href = url.href
+ inquiry.showModal()
  }
  dialog.showModal();dialog.scrollTop=0
  }
