@@ -6,6 +6,7 @@ type ColorOption = {
  suffix?: string
  image?: string
  alt?: string
+ stock?: number
 }
 
 type Piece = {
@@ -28,8 +29,8 @@ const catalog: Piece[] = [
  {id:3,name:'Vestido floral vintage',article:'O',price:58,size:'M',width:46,length:103,category:'Vestidos',alt:'Vestido de fundo escuro com flores rosas e folhas verdes entre cabides',copy:'Flores em tons de rosa sobre fundo escuro.'},
  {id:1,name:'Camisa de botões',article:'A',price:42,size:'M',width:52,length:66,category:'Blusas',alt:'Gola e botões claros de uma camisa branca no cabide',copy:'Camisa de manga longa com gola, bolso no peito e botões na frente.',
   colors:[
-   {label:'Branca',swatch:'#fff'},
-   {label:'Azul',swatch:'#517ca8',suffix:'AZ',image:'1-azul.webp',alt:'Camisa azul de botões no cabide'},
+   {label:'Branca',swatch:'#fff',stock:1},
+   {label:'Azul',swatch:'#517ca8',suffix:'AZ',image:'1-azul.webp',alt:'Camisa azul de botões no cabide',stock:1},
   ]},
  {id:2,name:'Jeans azul claro',article:'O',price:65,size:'40',width:39,length:99,category:'Calças',alt:'Jeans claro dobrado entre margaridas, com bolso traseiro à vista',copy:'Lavagem clara e bolso traseiro.'},
  {id:4,name:'Bolsa marrom de mão',article:'A',price:49,size:'',width:27,length:18,depth:9,category:'Bolsas',alt:'Bolsa marrom avermelhada de alça curta e fecho prateado',copy:'Alça curta e fecho prateado.'},
