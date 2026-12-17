@@ -50,8 +50,9 @@ Edite `src/leribi.ts` (price em reais, size, width e length em cm planos, depth 
 
 ### Créditos
 
-WebP locais sob [licença Pexels](https://www.pexels.com/license/). Fotos ilustrativas. Ícones, flores e guias SVG próprios.
+Fotos de origem sob [licença Pexels](https://www.pexels.com/license/). Fotos ilustrativas. Ícones, flores e guias SVG próprios.
 - 1.webp · [Jonathan Borba](https://www.pexels.com/photo/minimalist-white-shirt-hanging-on-hanger-28576622/)
+- 1-azul.webp · Edição de cor da foto 1, feita com geração de imagem para representar a opção azul.
 - 2.webp · [Karina Kholina](https://www.pexels.com/photo/blue-denim-jeans-beside-daisy-flowers-12389575/)
 - 3.webp · [Lisa Fotios](https://www.pexels.com/photo/vintage-floral-dress-on-hanger-in-closet-31683079/)
 - 4.webp · [Diana Light](https://www.pexels.com/photo/trendy-brown-purse-placed-on-stool-4830926/)

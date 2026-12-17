@@ -30,7 +30,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <nav aria-label="Categorias">{['Todas',...new Set(pieces.map(p=>p.category))].map((c,i)=><button aria-pressed={i===0}>{c}</button>)}</nav>
 <div id="grid">{pieces.map(p=><article data-category={p.category}>
 <button class="open" aria-haspopup="dialog"><div class="photo"><img src={base+'/leribi/'+p.id+'.webp'} alt={p.alt}/>{p.sold&&<span>Vendida</span>}</div>
-<div class="meta">{p.size?'Tam. '+p.size:[p.width,p.length,p.depth].join(' × ')+' cm'} {!p.sold&&<><i></i> Disponível</>}</div>
+<div class="meta">{p.size?'Tam. '+p.size:[p.width,p.length,p.depth].join(' × ')+' cm'} {!p.sold&&<><i></i> {p.colors ? `${p.colors.length} cores` : 'Disponível'}</>}</div>
 <h2>{p.name}</h2><div class="row"><strong>R$ {p.price}</strong><span aria-hidden="true">→</span></div></button>
 <button class="like" aria-label={'Salvar '+p.name} aria-pressed="false"><svg><use href="#heart"/></svg></button>
 </article>)}</div>
@@ -39,8 +39,13 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 </main>
 <dialog aria-labelledby="name"><button class="close" aria-label="Fechar">×</button><img id="large"/><section id="info">
 <small id="code"></small><h2 id="name"></h2><strong id="price"></strong>
-<p id="desc"></p><h3>Medidas</h3><div id="dimensions"></div>
-<details><summary>Como medir</summary>
+<fieldset id="colors" hidden><legend>Cor</legend><div id="color-options"></div></fieldset>
+<details id="description">
+  <summary><span>Ver descrição</span><span>Ocultar descrição</span></summary>
+  <p id="desc"></p>
+</details>
+<h3>Medidas</h3><div id="dimensions"></div>
+<details id="measure-guide"><summary>Como medir</summary>
 <svg viewBox="0 0 160 92" aria-hidden="true"><path id="shape"/><path stroke-width="2" id="arrow"/></svg><p id="help"></p></details>
 <div id="purchase">
 <div class="line">Quantidade <div id="quantity"></div></div>
@@ -70,7 +75,8 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
   <a class="primary" id="inquiry-link">Abrir WhatsApp</a>
 </dialog>
 <script>
-import {pieces} from '../../leribi'
+import {pieces, productOptions} from '../../leribi'
+const imageBase = import.meta.env.BASE_URL.replace(/\/$/, '') + '/leribi/'
 const el=(id:string)=>document.getElementById(id)!
 const dialog=document.querySelector('dialog')!
 const cards=[...document.querySelectorAll('article')]
@@ -81,11 +87,16 @@ const inquiry = el('inquiry') as HTMLDialogElement
 const inquiryLink = el('inquiry-link') as HTMLAnchorElement
 inquiry.querySelector('button')!.onclick = () => inquiry.close()
 const key='leribi:cart'
-const quantities:Record<number,number>={}
-const available=pieces.filter(p=>!p.sold)
+const quantities:Record<string,number>={}
+const optionsByProduct = pieces.map(productOptions)
+const available = optionsByProduct.flat().filter(({piece}) => !piece.sold)
+const description = el('description') as HTMLDetailsElement
+const measureGuide = el('measure-guide') as HTMLDetailsElement
 try {
  const data=JSON.parse(localStorage.getItem(key)||'{}')
- for(const p of available) if(Number.isSafeInteger(data[p.id]) && data[p.id]>0) quantities[p.id]=data[p.id]
+ for (const { key } of available) {
+  if (Number.isSafeInteger(data[key]) && data[key] > 0) quantities[key] = data[key]
+ }
 } catch {}
 function persist(){
  el('count').textContent=String(Object.values(quantities).reduce((a,b)=>a+b,0))
@@ -110,28 +121,30 @@ function stepper(value:number,change:(n:number)=>void){
  box.append(minus,amount,plus)
  return box
 }
-function checkout(order:Record<number,number>){
- const lines=available.filter(p=>order[p.id]).map(p=>order[p.id]+' × '+p.name+' ('+p.code+')')
+function checkout(order:Record<string,number>){
+ const lines = available.filter(item => order[item.key])
+  .map(item => `${order[item.key]} × ${item.label} (${item.code})`)
  el('order').textContent='Oi! Quero comprar\n'+lines.join('\n')
  whats.showModal()
 }
 function drawCart(){
  const items=el('items')
  items.replaceChildren()
- const selected=available.filter(p=>quantities[p.id])
+ const selected=available.filter(item => quantities[item.key])
  function total(){
-  el('total').textContent='R$ '+selected.reduce((sum,p)=>sum+p.price*quantities[p.id],0)
+  el('total').textContent='R$ '+selected.reduce((sum,item)=>sum+item.piece.price*quantities[item.key],0)
  }
- for(const p of selected){
+ for(const item of selected){
   const row=document.createElement('section')
-  const image=cards[pieces.indexOf(p)].querySelector('img')!.cloneNode() as HTMLImageElement
+  const image=document.createElement('img')
+  image.src=imageBase+item.image
   image.alt=''
   const info=document.createElement('div')
   const remove=document.createElement('button')
   remove.textContent='Remover'
-  remove.onclick=()=>{delete quantities[p.id];persist();drawCart()}
-  info.append(p.name+' · R$ '+p.price,stepper(quantities[p.id],n=>{
-   quantities[p.id]=n;persist();total()
+  remove.onclick=()=>{delete quantities[item.key];persist();drawCart()}
+  info.append(item.label+' · R$ '+item.piece.price,stepper(quantities[item.key],n=>{
+   quantities[item.key]=n;persist();total()
   }),remove)
   row.append(image,info)
   items.append(row)
@@ -174,12 +187,39 @@ cards.forEach((c,i)=>{
  c.querySelector('button')!.onclick=()=>{
  const p=pieces[i],bag=p.depth,jeans=p.category==='Calças'
  const photo=el('large') as HTMLImageElement
- photo.src=c.querySelector('img')!.src;photo.alt=p.alt
- el('code').textContent=[p.code,p.size&&'Tam. '+p.size,p.condition,p.sold?'Vendida':'Disponível'].filter(Boolean).join(' · ')
+ const options = optionsByProduct[i]
+ let selected = options[0]
+ function selectOption(option: typeof selected) {
+  selected = option
+  photo.src = imageBase + option.image
+  photo.alt = option.alt
+  el('code').textContent = [option.code, p.size && 'Tam. ' + p.size, p.condition, p.sold ? 'Vendida' : 'Disponível'].filter(Boolean).join(' · ')
+ }
+ const colorOptions = el('color-options')
+ colorOptions.replaceChildren()
+ el('colors').hidden = options.length < 2
+ for (const [index, option] of options.entries()) {
+  if (!option.color) continue
+  const input = document.createElement('input')
+  input.type = 'radio'
+  input.name = 'product-color'
+  input.value = option.key
+  input.checked = index === 0
+  input.onchange = () => selectOption(option)
+  const swatch = document.createElement('span')
+  swatch.className = 'swatch'
+  swatch.style.backgroundColor = option.color.swatch
+  swatch.setAttribute('aria-hidden', 'true')
+  const label = document.createElement('label')
+  label.append(input, swatch, option.color.label)
+  colorOptions.append(label)
+ }
+ selectOption(selected)
  el('name').textContent=p.name
  el('price').textContent='R$ '+p.price
  el('desc').textContent=p.copy
- el('desc').hidden=!p.copy
+ description.open = false
+ description.hidden = !p.copy
  const dimensions = [
    [bag ? 'Largura' : jeans ? 'Cintura plana' : 'Axila a axila', p.width],
    [bag ? 'Altura' : 'Comprimento', p.length],
@@ -192,16 +232,16 @@ cards.forEach((c,i)=>{
    line.append(String(label), measure)
    return line
  }))
- dialog.querySelector('details')!.open=false
+ measureGuide.open=false
  el('shape').setAttribute('d',bag?'M30 35H130V84H30ZM60 35Q80 -15 100 35':jeans?'M43 12H117L130 87H89L80 43L71 87H30ZM42 22H118':'M52 6L68 3Q80 18 92 3L108 6L137 30L119 46L110 37V86H50V37L41 46L23 30Z')
  el('arrow').setAttribute('d',jeans?'M46 17H114M52 12L46 17L52 22M108 12L114 17L108 22':'M52 40H108M58 35L52 40L58 45M102 35L108 40L102 45')
  el('help').textContent=bag?'Compare com uma bolsa sua. Meça a frente, a altura sem alça e a base da frente até atrás.':'Estenda uma peça sua sem esticar. Meça '+(jeans?'o cós de lado a lado e dele até a barra.':'de axila a axila e do ombro à barra.')+' A largura é plana, não a circunferência.'
  el('purchase').hidden=!!p.sold
  let quantity=1
  el('quantity').replaceChildren(stepper(1,n=>quantity=n))
- el('buy').onclick=()=>checkout({[p.id]:quantity})
+ el('buy').onclick=()=>checkout({[selected.key]:quantity})
  el('add').onclick=()=>{
-  quantities[p.id]=(quantities[p.id]||0)+quantity
+  quantities[selected.key]=(quantities[selected.key]||0)+quantity
   persist();dialog.close();drawCart();cart.showModal()
  }
  if (p.sold) el('ask').removeAttribute('aria-haspopup')
@@ -209,7 +249,8 @@ cards.forEach((c,i)=>{
  el('ask').textContent=p.sold?'Ver outras peças':'Perguntar sobre a peça'
  el('ask').onclick=()=>{
  if(p.sold){dialog.close();reset();cards[0].querySelector('button')!.focus();return}
- const message = `Oi! ${p.article} ${p.name.toLowerCase()} (${p.code}) ainda está disponível?`
+ const color = selected.color ? ` na cor ${selected.color.label.toLowerCase()}` : ''
+ const message = `Oi! ${p.article} ${p.name.toLowerCase()}${color} (${selected.code}) ainda está disponível?`
  el('inquiry-message').textContent = message
  const url = new URL('https://wa.me/')
  url.searchParams.set('text', message)
