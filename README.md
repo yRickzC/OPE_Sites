@@ -1,12 +1,12 @@
 # OPE_Sites
 
-Repositório para reunir demonstrações de sites de clientes em Astro, React e TypeScript. O projeto está preparado para GitHub Pages; ainda não há conteúdo de cliente nesta versão inicial.
+Repositório para reunir demonstrações de sites de clientes em Astro, React e TypeScript. O projeto está preparado para GitHub Pages.
 
 ## Organização
 
 - `master` é a versão integrada que o GitHub Pages publica.
-- Cada cliente trabalha em uma branch `cliente/<slug>`. A branch `cliente/primeiro-cliente` está reservada para o primeiro briefing.
-- As páginas de cada cliente ficam em `src/pages/clientes/<slug>/`. Por exemplo, `src/pages/clientes/loja-exemplo/index.astro` gera `/clientes/loja-exemplo/`.
+- Cada cliente trabalha em uma branch `cliente/<slug>`. A primeira demo usa `cliente/leribi`.
+- As páginas de cada cliente ficam em `src/pages/<slug>/`. Por exemplo, `src/pages/loja-exemplo/index.astro` gera `/loja-exemplo/`.
 - Componentes compartilhados, incluindo a futura barra de navegação, ficam em `src/components/`.
 
 Para publicar uma atualização, integre a branch do cliente ao `master` por um pull request. Cada atualização em `master` inicia automaticamente um novo build e deploy. Assim, as demonstrações ficam disponíveis juntas no mesmo Pages, e a navegação pode ligar para cada rota.
@@ -39,5 +39,29 @@ npm run preview
 ## Adicionar um cliente
 
 1. Crie ou use a branch `cliente/<slug>`.
-2. Implemente a página em `src/pages/clientes/<slug>/` e adicione o cliente à barra de navegação compartilhada.
+2. Implemente a página em `src/pages/<slug>/` e adicione o cliente à barra de navegação compartilhada.
 3. Abra um pull request para `master` e integre as alterações para publicar a demonstração.
+
+## Leribi Brechó · prévia comercial
+
+Com Node 24, rode `npm ci` e depois `npm run dev`. Abra http://localhost:4321/leribi/. No Pages a rota após integração será /OPE_Sites/leribi/. Home reservada ao seletor.
+
+Edite `src/leribi.ts` (price em reais, size, width e length em cm planos, depth da bolsa, sold true para vendida, condition, alt e copy). Troque o WebP em `public/leribi/<id>.webp`. Mantenha os IDs. O modo demo só permite copiar texto. Antes de lançar, confirmar com a dona fotos e direitos, estoque, medidas, conservação, valores, nome, contato, Instagram e condições de atendimento e retirada.
+
+### Créditos
+
+WebP locais sob [licença Pexels](https://www.pexels.com/license/). Fotos ilustrativas. Ícones, flores e guias SVG próprios.
+- 1.webp · [Jonathan Borba](https://www.pexels.com/photo/minimalist-white-shirt-hanging-on-hanger-28576622/)
+- 2.webp · [Karina Kholina](https://www.pexels.com/photo/blue-denim-jeans-beside-daisy-flowers-12389575/)
+- 3.webp · [Lisa Fotios](https://www.pexels.com/photo/vintage-floral-dress-on-hanger-in-closet-31683079/)
+- 4.webp · [Diana Light](https://www.pexels.com/photo/trendy-brown-purse-placed-on-stool-4830926/)
+- 5.webp · [PNW Production](https://www.pexels.com/photo/a-blazer-hanging-on-a-clothes-hanger-9218536/)
+- 6.webp · [Lisa Fotios](https://www.pexels.com/photo/a-black-and-white-photo-of-a-dress-hanging-on-a-curtain-27631694/)
+
+### Decisões de vitrine
+
+- [Amie](https://www.amiebrecho.com.br/) combina seleção curta e conversa. A primeira foto já abre o caminho até a pergunta.
+- [Capricho à Toa](https://www.brechocaprichoatoa.com.br/roupas/vestido/vestido-midi-zara-pp-568200) identifica o vestido por referência na ficha. Levamos esse identificador junto na mensagem.
+- [Peguei Bode](https://www.pegueibode.com.br/products/bolsa-celine-maillon-triomphe-bucket-bag-preta) mostra esgotado e contato por WhatsApp na ficha. Aqui a consulta fica nas disponíveis e a vendida leva a outros achados.
+- [Baymard](https://baymard.com/research-articles/apparel-5-best-practices) destaca tamanho e fotos de caimento. Sem fotos no corpo, mostramos as medidas reais da simulação e como comparar uma roupa em casa.
+- [Shopify](https://www.shopify.com/blog/8211159-9-simple-ways-to-write-product-descriptions-that-sell) orientou a combinar uso concreto com um detalhe para decidir.
