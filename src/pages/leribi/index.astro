@@ -39,10 +39,13 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 </main>
 <dialog id="product" aria-labelledby="name">
 <button class="close" aria-label="Fechar">×</button>
-<button class="product-photo" id="zoom" aria-label="Ampliar foto da peça" aria-haspopup="dialog">
-  <img id="large" alt=""/>
-  <svg class="zoom-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
-</button>
+<div class="product-media">
+  <button class="product-photo" id="zoom" aria-label="Ampliar foto da peça" aria-haspopup="dialog">
+    <img id="large" alt=""/>
+    <svg class="zoom-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+  </button>
+  <div id="photo-thumbnails" role="group" aria-label="Fotos da peça" hidden></div>
+</div>
 <section id="info">
 <div class="product-heading">
   <h2 id="name"></h2>
@@ -104,6 +107,7 @@ const el=(id:string)=>document.getElementById(id)!
 const dialog=el('product') as HTMLDialogElement
 const photoView = el('photo-view') as HTMLDialogElement
 const photo = el('large') as HTMLImageElement
+const thumbnails = el('photo-thumbnails')
 const zoomedPhoto = el('photo-full') as HTMLImageElement
 el('zoom').onclick = () => {
  zoomedPhoto.src = photo.src
@@ -220,6 +224,33 @@ function render(){
 filters.forEach(b=>b.addEventListener('click',()=>{category=b.textContent!;render()}))
 el('saved').onclick=()=>{saved=!saved;category='Todas';render()}
 function reset(){saved=false;category='Todas';render()}
+function showGallery(photos: ReturnType<typeof productOptions>[number]['photos']) {
+ thumbnails.replaceChildren()
+ thumbnails.hidden = photos.length < 2
+
+ function showPhoto(index: number) {
+  const view = photos[index]
+  photo.src = imageBase + view.image
+  photo.alt = view.alt
+  photo.classList.toggle('full-garment', view.fit === 'contain')
+  el('zoom').setAttribute('aria-label', `Ampliar foto: ${view.alt}`)
+  Array.from(thumbnails.children).forEach((button, i) => pressed(button, i === index))
+ }
+
+ if (!thumbnails.hidden) {
+  photos.forEach((view, index) => {
+   const button = document.createElement('button')
+   const image = document.createElement('img')
+   image.src = imageBase + view.image
+   image.alt = ''
+   button.append(image)
+   button.setAttribute('aria-label', view.label)
+   button.onclick = () => showPhoto(index)
+   thumbnails.append(button)
+  })
+ }
+ showPhoto(0)
+}
 el('empty').querySelector('button')!.onclick=reset
 render()
 dialog.querySelector('button')!.onclick=()=>dialog.close()
@@ -237,8 +268,7 @@ cards.forEach((c,i)=>{
  let quantity = 1
  function selectOption(option: typeof selected) {
   selected = option
-  photo.src = imageBase + option.image
-  photo.alt = option.alt
+  showGallery(option.photos)
   const stock = option.color?.stock
   const availability = p.sold ? 'Vendida' : stock === 1 ? '1 disponível' : 'Disponível'
   el('condition').textContent = [p.size && 'Tam. ' + p.size, p.condition, availability].filter(Boolean).join(' · ')
