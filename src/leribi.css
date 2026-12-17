@@ -15,9 +15,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid #236882;outline-off
 #saved{color:var(--wine);font-size:15px}
 b{border-radius:4px;background:var(--wine);color:white;padding:4px 7px;font-size:12px}
 [aria-pressed=true] svg{fill:currentColor}
-.intro{border-block:1px solid var(--wine);padding:32px 0;position:relative;overflow:hidden}
+.intro{border-block:1px solid var(--wine);padding:22px 0;position:relative;overflow:hidden}
 small{font:bold 11px Arial;text-transform:uppercase;letter-spacing:1.7px;color:var(--wine)}
-h1{font-size:clamp(40px,5vw,68px);letter-spacing:-.05em;margin:6px 0 9px}
+h1{font-size:clamp(40px,5vw,68px);letter-spacing:-.05em;margin:5px 0 0}
 em{color:var(--wine)}
 p{line-height:1.5;color:#383838}
 .flowers{position:absolute;right:1%;bottom:0;height:95%;width:32%;color:#70152e;stroke-width:1.15}
@@ -34,11 +34,10 @@ img{width:100%;height:100%;object-fit:cover;display:block}
 .like{right:12px;top:12px;width:44px}
 .meta{font-size:14px;margin:15px 0 6px;color:#484848}
 i{width:5px;height:5px;background:#607353;border-radius:50%}
-article:last-child i{background:#555555}
 h2{font-size:26px;letter-spacing:-.03em}
 .row{margin-top:8px;color:var(--wine)}
 strong{font-size:21px;color:var(--wine)}
-.row span{font-size:15px}
+.row span{font-size:22px;line-height:1}
 footer{padding:30px 0;text-align:center;font-size:13px;color:#555555;line-height:1.5}
 body:has(dialog[open]){overflow:hidden}
 dialog{padding:0;border:0;border-radius:4px;width:850px;max-width:94%;max-height:92dvh;background:#ffffff;color:inherit;overscroll-behavior:contain}
@@ -51,7 +50,8 @@ dialog::backdrop{background:#111111c2}
 #info h2{font-size:32px;margin:10px 0}
 #info p{margin:12px 0;font-size:15px}
 h3{font-size:17px;margin:16px 0 6px}
-#dimensions{white-space:pre-wrap;line-height:1.6}
+#dimensions>div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+#dimensions strong{font-size:16px;color:inherit;font-variant-numeric:tabular-nums}
 summary{padding:14px 0;color:var(--wine);cursor:pointer}
 details svg{width:120px;height:75px;color:var(--wine)}
 .primary{width:100%;border-radius:4px;min-height:49px;font-weight:bold}
@@ -66,9 +66,8 @@ header strong{font-size:26px}
 header span{margin:2px 0 0;padding:0;border:0;font-size:12px}
 header span svg{width:14px;height:15px}
 .intro{padding:19px 0}
-.flowers{width:27%;height:auto;right:-2%}
-h1{font-size:clamp(29px,8vw,42px);margin:5px 0}
-.intro p{font-size:14px;width:78%;line-height:1.35}
+.flowers{width:23%;height:auto;right:0}
+h1{font-size:clamp(26px,7.8vw,42px);margin:5px 0}
 small{font-size:10px}
 nav{gap:6px;padding:15px 0;display:grid;grid-template-columns:repeat(3,1fr)}
 nav button{padding:0;font-size:14px}
@@ -78,7 +77,6 @@ nav button{padding:0;font-size:14px}
 .meta{font-size:12px;gap:5px;margin:10px 0 4px}
 h2{font-size:20px;min-height:2.25em}
 .row{margin-top:4px;gap:2px}
-.row span{font-size:13px}
 strong{font-size:18px}
 .photo span{left:6px;font-size:12px;padding:5px 8px}
 dialog[open]{display:block;max-width:100%;max-height:100dvh;height:100dvh;border-radius:0}

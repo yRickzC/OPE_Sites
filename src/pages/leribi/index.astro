@@ -14,7 +14,6 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <section class="intro">
 {demo && <small>Vitrine demonstrativa</small>}
 <h1>Achados da <em>semana</em></h1>
-<p>Escolha uma peça, compare as medidas e tire suas dúvidas.</p>
 <svg class="flowers" viewBox="0 0 300 160" aria-hidden="true">
 {[[133,53,1,-14],[214,87,.69,15],[63,100,.48,-30]].map(([x,y,s,r])=><g>
 <path d={`M${x} ${y} Q${x+10} ${y+40} 170 180`}/>
@@ -24,23 +23,23 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')
 <path d="M148 127Q110 128 94 91Q132 99 148 127L108 101M148 126Q144 86 181 71Q177 106 148 126L172 83M182 151Q218 117 266 122Q228 152 182 151L249 126M101 145Q62 122 21 141Q69 159 101 145L37 142"/>
 </svg></section>
 <nav aria-label="Categorias">{['Todas',...new Set(pieces.map(p=>p.category))].map((c,i)=><button aria-pressed={i===0}>{c}</button>)}</nav>
-<div id="grid">{pieces.map((p,i)=><article data-category={p.category}>
-<button class="open" data-index={i}><div class="photo"><img src={base+'/leribi/'+p.id+'.webp'} alt={p.alt}/>{p.sold&&<span>Vendida</span>}</div>
-<div class="meta">{p.size?'Tam. '+p.size:[p.width,p.length,p.depth].join(' × ')+' cm'} <i></i> {p.sold?'Vendida':'Disponível'}</div>
-<h2>{p.name}</h2><div class="row"><strong>R$ {p.price}</strong><span>Ver peça →</span></div></button>
+<div id="grid">{pieces.map(p=><article data-category={p.category}>
+<button class="open" aria-haspopup="dialog"><div class="photo"><img src={base+'/leribi/'+p.id+'.webp'} alt={p.alt}/>{p.sold&&<span>Vendida</span>}</div>
+<div class="meta">{p.size?'Tam. '+p.size:[p.width,p.length,p.depth].join(' × ')+' cm'} {!p.sold&&<><i></i> Disponível</>}</div>
+<h2>{p.name}</h2><div class="row"><strong>R$ {p.price}</strong><span aria-hidden="true">→</span></div></button>
 <button class="like" aria-label={'Salvar '+p.name} aria-pressed="false"><svg><use href="#heart"/></svg></button>
 </article>)}</div>
-<p id="empty" hidden>Nenhuma peça aqui. Toque no coração para salvar seus achados. <button>Ver todas</button></p>
+<p id="empty" hidden>Nenhuma peça salva nesta seleção. <button>Ver todas</button></p>
 {demo&&<footer>Vitrine demonstrativa. Fotos, preços e medidas são ilustrativos.</footer>}
 </main>
 <dialog aria-labelledby="name"><button class="close" aria-label="Fechar">×</button><img id="large"/><section id="info">
 <small id="code"></small><h2 id="name"></h2><strong id="price"></strong>
-<p id="desc"></p><h3>Medidas da peça</h3><div id="dimensions"></div>
+<p id="desc"></p><h3>Medidas</h3><div id="dimensions"></div>
 <details><summary>Como medir</summary>
 <svg viewBox="0 0 160 92" aria-hidden="true"><path id="shape"/><path stroke-width="2" id="arrow"/></svg><p id="help"></p></details>
 <button class="primary" id="ask"></button>
 <div id="preview" hidden><h3>Prévia da mensagem</h3><p id="message"></p><button class="primary" id="copy"></button><p role="status"></p></div>
-{demo&&<footer>Demonstração · Nada será enviado.<br/>Fotos, preços e medidas ilustrativos.</footer>}</section></dialog>
+{demo&&<footer>Demo · Dados ilustrativos · Sem envio</footer>}</section></dialog>
 <script>
 import {pieces} from '../../leribi'
 const el=(id:string)=>document.getElementById(id)!
@@ -82,14 +81,26 @@ cards.forEach((c,i)=>{
  el('name').textContent=p.name
  el('price').textContent='R$ '+p.price
  el('desc').textContent=p.copy
- el('dimensions').textContent=(bag?'Largura':jeans?'Cintura plana':'Axila a axila')+'   '+p.width+' cm\n'+(bag?'Altura':'Comprimento')+'   '+p.length+' cm'+(bag?'\nProfundidade   '+bag+' cm':'')
+ el('desc').hidden=!p.copy
+ const dimensions = [
+   [bag ? 'Largura' : jeans ? 'Cintura plana' : 'Axila a axila', p.width],
+   [bag ? 'Altura' : 'Comprimento', p.length],
+ ]
+ if (bag) dimensions.push(['Profundidade', bag])
+ el('dimensions').replaceChildren(...dimensions.map(([label, value]) => {
+   const line = document.createElement('div')
+   const measure = document.createElement('strong')
+   measure.textContent = value + ' cm'
+   line.append(String(label), measure)
+   return line
+ }))
  dialog.querySelector('details')!.open=false
  el('shape').setAttribute('d',bag?'M30 35H130V84H30ZM60 35Q80 -15 100 35':jeans?'M43 12H117L130 87H89L80 43L71 87H30ZM42 22H118':'M52 6L68 3Q80 18 92 3L108 6L137 30L119 46L110 37V86H50V37L41 46L23 30Z')
  el('arrow').setAttribute('d',jeans?'M46 17H114M52 12L46 17L52 22M108 12L114 17L108 22':'M52 40H108M58 35L52 40L58 45M102 35L108 40L102 45')
  el('help').textContent=bag?'Compare com uma bolsa sua. Meça a frente, a altura sem alça e a base da frente até atrás.':'Estenda uma peça sua sem esticar. Meça '+(jeans?'o cós de lado a lado e dele até a barra.':'de axila a axila e do ombro à barra.')+' A largura é plana, não a circunferência.'
  el('preview').hidden=true
  el('ask').hidden=false
- el('ask').textContent=p.sold?'Ver outras peças':'Perguntar sobre esta peça'
+ el('ask').textContent=p.sold?'Ver outras peças':'Perguntar sobre a peça'
  el('ask').onclick=()=>{
  if(p.sold){dialog.close();reset();cards[0].querySelector('button')!.focus();return}
  const msg='Oi! '+p.article+' '+p.name.toLowerCase()+' ('+p.code+') ainda está disponível?'
